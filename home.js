@@ -131,3 +131,56 @@
       setStatus(status, "You're on the list. We'll email you when the app is out.");
     });
   }
+
+// ---------- Show / Hide button on password boxes (4 Dec 2026) ----------
+// Lets people check what they typed before logging in, signing up or
+// setting a new password. Adds a small "Show" button inside every password
+// box on the page; tapping it switches between dots and plain text.
+function addShowPasswordButtons(colour, fontSize) {
+  document.querySelectorAll('input[type="password"]').forEach(function (input) {
+    if (input.dataset.showToggle) return;
+    input.dataset.showToggle = "1";
+    var cs = window.getComputedStyle(input);
+    var wrap = document.createElement("span");
+    wrap.style.position = "relative";
+    wrap.style.display = "block";
+    wrap.style.marginTop = cs.marginTop;
+    wrap.style.marginBottom = cs.marginBottom;
+    input.parentNode.insertBefore(wrap, input);
+    wrap.appendChild(input);
+    input.style.marginTop = "0";
+    input.style.marginBottom = "0";
+    input.style.paddingRight = "60px";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "show-password-btn";
+    btn.textContent = "Show";
+    btn.setAttribute("aria-label", "Show password");
+    btn.setAttribute("aria-pressed", "false");
+    var s = btn.style;
+    s.position = "absolute";
+    s.right = "4px";
+    s.top = "50%";
+    s.transform = "translateY(-50%)";
+    s.background = "none";
+    s.border = "0";
+    s.padding = "4px 8px";
+    s.margin = "0";
+    s.cursor = "pointer";
+    s.fontFamily = "inherit";
+    s.fontSize = fontSize || "13px";
+    s.fontWeight = "700";
+    s.color = colour || "#3D2A5C";
+    s.width = "auto";
+    btn.addEventListener("click", function () {
+      var show = input.type === "password";
+      input.type = show ? "text" : "password";
+      btn.textContent = show ? "Hide" : "Show";
+      btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+      btn.setAttribute("aria-pressed", show ? "true" : "false");
+      input.focus();
+    });
+    wrap.appendChild(btn);
+  });
+}
+addShowPasswordButtons("#3D2A5C", "13px");
