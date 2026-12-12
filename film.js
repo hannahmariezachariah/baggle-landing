@@ -18,6 +18,13 @@
   var FILM_END = 0.82;     // the film finishes at 82% of the scroll...
   var REVEAL_LEN = 0.1;    // ...then the sign-up fades in over the next 10%
   var EASE = 0.14;         // how quickly the picture catches up with the scroll (0-1)
+  // Phones held upright (12 Dec): the film fills the whole screen, like on a
+  // computer. As the sign-up fades in, the picture gently pulls back and rises,
+  // so the bag sits above the sign-up instead of behind it.
+  var PULL_BACK = 0.4;     // the most the picture may shrink at the end (0-1)
+  var PLUM = "#2A0740";
+  var upright = window.matchMedia ? window.matchMedia("(max-width: 820px) and (orientation: portrait)") : { matches: false };
+  var reveal = 0;
 
   var root = document.documentElement;
   var section = document.getElementById("scrolly");
@@ -102,8 +109,30 @@
     var im = imgs[i];
     var cw = canvas.width, ch = canvas.height;
     var s = Math.max(cw / im.naturalWidth, ch / im.naturalHeight);
+    var phoneUp = upright.matches;
+    if (phoneUp && reveal > 0) {
+      // Shrink just enough that the picture (and its fade) ends where the
+      // heading starts, whatever the screen size.
+      var left = final.querySelector(".left");
+      var formTop = left ? left.offsetTop : ch / dpr;
+      var endScale = Math.min(1, Math.max(1 - PULL_BACK, (formTop + 48) * dpr / (im.naturalHeight * s)));
+      s *= 1 - (1 - endScale) * reveal;
+    }
     var w = im.naturalWidth * s, h = im.naturalHeight * s;
-    ctx.drawImage(im, (cw - w) / 2, (ch - h) / 2, w, h);
+    if (phoneUp && h < ch) {
+      // pulled back: picture at the top, fading into plum where the sign-up sits
+      ctx.fillStyle = PLUM;
+      ctx.fillRect(0, 0, cw, ch);
+      ctx.drawImage(im, (cw - w) / 2, 0, w, h);
+      var fade = Math.min(h, 160 * dpr);
+      var g = ctx.createLinearGradient(0, h - fade, 0, h);
+      g.addColorStop(0, "rgba(42,7,64,0)");
+      g.addColorStop(1, PLUM);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, h - fade, cw, fade + 1);
+    } else {
+      ctx.drawImage(im, (cw - w) / 2, (ch - h) / 2, w, h);
+    }
     drawn = i;
   }
 
@@ -117,7 +146,9 @@
   function readScroll() {
     var p = progress();
     target = Math.min(1, p / FILM_END) * (FRAMES - 1);
-    var reveal = Math.min(1, Math.max(0, (p - FILM_END) / REVEAL_LEN));
+    var r = Math.min(1, Math.max(0, (p - FILM_END) / REVEAL_LEN));
+    if (upright.matches && Math.abs(r - reveal) > 0.001) drawn = -1;   // repaint the pull-back
+    reveal = r;
     stage.style.setProperty("--reveal", reveal.toFixed(3));
     if (cue) cue.style.opacity = String(Math.max(0, 1 - p * 12));
     var on = reveal > 0.6;
