@@ -9,6 +9,16 @@
   );
   const $ = (id) => document.getElementById(id);
   const form = $("waitForm"), input = $("waitEmail"), btn = $("waitBtn"), status = $("waitStatus");
+  // 4 Dec 2026: which link people came from, e.g. baggle.net/?src=tiktok.
+  // Only short lower-case codes (letters, numbers, dashes) are kept.
+  // utm_source works too, for ad links that add it automatically.
+  const campaign = (() => {
+    try {
+      const q = new URLSearchParams(location.search);
+      const raw = (q.get("src") || q.get("utm_source") || "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 40);
+      return raw || null;
+    } catch (_) { return null; }
+  })();
   function say(msg, kind) {
     status.textContent = msg || "";
     status.className = "status" + (kind ? " " + kind : "");
@@ -23,7 +33,11 @@
     }
     btn.disabled = true;
     say("");
-    const { error } = await db.from("waitlist").insert({ email, source: "website" });
+    let { error } = await db.from("waitlist").insert(campaign ? { email, source: "website", campaign } : { email, source: "website" });
+    // If the campaign column isn't set up yet, still add the email without it.
+    if (error && campaign && error.code !== "23505") {
+      ({ error } = await db.from("waitlist").insert({ email, source: "website" }));
+    }
     btn.disabled = false;
     // 23505 = already on the list, which counts as success.
     if (error && error.code !== "23505") {
