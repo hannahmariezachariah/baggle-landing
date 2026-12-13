@@ -22,6 +22,15 @@
   var REVEAL_LEN = 0.1;    // ...then the sign-up fades in over the next 10%
   var EASE = 0.14;         // how quickly the picture catches up with the scroll (0-1)
 
+  // Upright phones (13 Dec): a phone only fits the middle of the film, so at
+  // the end the camera eases back until the whole bag fits across the screen,
+  // and sits it just above the sign-up. The wall and the table are carried on
+  // above and below it (by stretching the picture's top and bottom edge), so
+  // the screen stays filled with the scene: no bands of colour.
+  var BAG_BOTTOM = 880 / 1080;   // where the bag's base is in the last frame
+  var END_VIEW = 880;            // how much of the 1920-wide last frame fits across at the end
+  var reveal = 0, endImg = null;
+
   var root = document.documentElement;
   var section = document.getElementById("scrolly");
   var stage = document.getElementById("stage");
@@ -108,7 +117,43 @@
     }
   }
 
+  function loadEnd() {
+    if (dir !== "film/p/" || endImg) return;
+    endImg = new Image();
+    endImg.decoding = "async";
+    endImg.onload = function () { if (reveal > 0) { drawn = -1; kick(); } };
+    endImg.src = "film/l/" + String(FRAMES).padStart(3, "0") + ".webp";
+  }
+
+  function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+
+  // The last frame, eased back so the whole bag shows (upright phones only).
+  function paintEnd() {
+    var im = endImg, cw = canvas.width, ch = canvas.height;
+    var iw = im.naturalWidth, ih = im.naturalHeight;
+    var s0 = Math.max(cw / iw, ch / ih);              // how the film looks before
+    var left = final.querySelector(".left");
+    var formTop = (left ? final.offsetTop + left.offsetTop : ch / dpr) * dpr;
+    var s1 = cw / END_VIEW;                           // whole bag across the screen
+    s1 = Math.min(s1, (formTop - 30 * dpr) / (ih * BAG_BOTTOM));
+    s1 = Math.max(s1, cw / iw);
+    var y1 = formTop - 30 * dpr - ih * s1 * BAG_BOTTOM;
+    if (y1 < 0) y1 = 0;
+    var e = ease(reveal);
+    var sc = s0 + (s1 - s0) * e, y = y1 * e;
+    var w = iw * sc, h = ih * sc, x = (cw - w) / 2;
+    ctx.drawImage(im, x, y, w, h);
+    // carry the wall up and the table down by stretching the edge rows
+    if (y > 0) ctx.drawImage(im, 0, 0, iw, 1, x, 0, w, Math.ceil(y) + 1);
+    if (y + h < ch) ctx.drawImage(im, 0, ih - 1, iw, 1, x, Math.floor(y + h) - 1, w, ch - (y + h) + 2);
+  }
+
   function paint(i) {
+    if (reveal > 0 && i >= FRAMES - 1 - STEP && endImg && ready(endImg)) {
+      paintEnd();
+      drawn = i;
+      return;
+    }
     var im = imgs[i];
     var cw = canvas.width, ch = canvas.height;
     var s = Math.max(cw / im.naturalWidth, ch / im.naturalHeight);
@@ -127,7 +172,9 @@
   function readScroll() {
     var p = progress();
     target = Math.min(1, p / FILM_END) * (FRAMES - 1);
-    var reveal = Math.min(1, Math.max(0, (p - FILM_END) / REVEAL_LEN));
+    var r = Math.min(1, Math.max(0, (p - FILM_END) / REVEAL_LEN));
+    if (dir === "film/p/" && Math.abs(r - reveal) > 0.001) drawn = -1;   // redraw the ease-back
+    reveal = r;
     stage.style.setProperty("--reveal", reveal.toFixed(3));
     if (cue) cue.style.opacity = String(Math.max(0, 1 - p * 12));
     var on = reveal > 0.6;
@@ -166,13 +213,14 @@
     lastW = window.innerWidth;
     if (turned) {
       var d = pickDir();
-      if (d !== dir) { dir = d; imgs = new Array(FRAMES); drawn = -1; preload(); }
+      if (d !== dir) { dir = d; imgs = new Array(FRAMES); drawn = -1; preload(); loadEnd(); }
     }
     if (turned || before !== canvas.width + "x" + canvas.height) drawn = -1;
     onScroll();
   });
   size();
   preload();
+  loadEnd();
   readScroll();
   shown = target;      // start where the page is (e.g. after a reload half way down)
   kick();
