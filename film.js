@@ -4,6 +4,9 @@
 // scrolls far more smoothly than seeking a video:
 //   film/x/  2560x1440 (the full 2K film) for large and high-resolution screens
 //   film/l/  1920x1080 for smaller screens; phones load every other frame
+//   film/p/  720x1080, the middle of the picture, for phones held upright
+//            (13 Dec: a third of the download and much lighter to draw, as an
+//            upright phone only ever shows the middle of the frame)
 // The picture glides towards wherever you have scrolled to instead of jumping,
 // so the movement stays smooth even with a mouse wheel.
 // When the film reaches its last frame, the sign-up box and the phone fade in
@@ -18,13 +21,6 @@
   var FILM_END = 0.82;     // the film finishes at 82% of the scroll...
   var REVEAL_LEN = 0.1;    // ...then the sign-up fades in over the next 10%
   var EASE = 0.14;         // how quickly the picture catches up with the scroll (0-1)
-  // Phones held upright (12 Dec): the film fills the whole screen, like on a
-  // computer. As the sign-up fades in, the picture gently pulls back and rises,
-  // so the bag sits above the sign-up instead of behind it.
-  var PULL_BACK = 0.4;     // the most the picture may shrink at the end (0-1)
-  var PLUM = "#2A0740";
-  var upright = window.matchMedia ? window.matchMedia("(max-width: 820px) and (orientation: portrait)") : { matches: false };
-  var reveal = 0;
 
   var root = document.documentElement;
   var section = document.getElementById("scrolly");
@@ -45,8 +41,15 @@
   // Pick the frame size: the 2K frames when the screen really needs them.
   var dpr = Math.min(window.devicePixelRatio || 1, 2);
   var phone = window.matchMedia("(pointer: coarse)").matches && Math.min(window.innerWidth, window.innerHeight) < 820;
-  var needW = Math.max(window.innerWidth * dpr, window.innerHeight * dpr * 16 / 9);
-  var dir = !phone && needW > 2000 ? "film/x/" : "film/l/";
+  function pickDir() {
+    var w = window.innerWidth, h = window.innerHeight;
+    // the film's own box (on upright phones it is the full screen height)
+    var bw = canvas.clientWidth || w, bh = canvas.clientHeight || h;
+    if (phone && h > w && bw / bh <= 0.66) return "film/p/";   // upright phone
+    var needW = Math.max(w * dpr, h * dpr * 16 / 9);
+    return !phone && needW > 2000 ? "film/x/" : "film/l/";
+  }
+  var dir = pickDir();
   var STEP = phone ? 2 : 1;                 // phones: every other frame (half the download)
 
   var imgs = new Array(FRAMES);
@@ -109,30 +112,8 @@
     var im = imgs[i];
     var cw = canvas.width, ch = canvas.height;
     var s = Math.max(cw / im.naturalWidth, ch / im.naturalHeight);
-    var phoneUp = upright.matches;
-    if (phoneUp && reveal > 0) {
-      // Shrink just enough that the picture (and its fade) ends where the
-      // heading starts, whatever the screen size.
-      var left = final.querySelector(".left");
-      var formTop = left ? left.offsetTop : ch / dpr;
-      var endScale = Math.min(1, Math.max(1 - PULL_BACK, (formTop + 48) * dpr / (im.naturalHeight * s)));
-      s *= 1 - (1 - endScale) * reveal;
-    }
     var w = im.naturalWidth * s, h = im.naturalHeight * s;
-    if (phoneUp && h < ch) {
-      // pulled back: picture at the top, fading into plum where the sign-up sits
-      ctx.fillStyle = PLUM;
-      ctx.fillRect(0, 0, cw, ch);
-      ctx.drawImage(im, (cw - w) / 2, 0, w, h);
-      var fade = Math.min(h, 160 * dpr);
-      var g = ctx.createLinearGradient(0, h - fade, 0, h);
-      g.addColorStop(0, "rgba(42,7,64,0)");
-      g.addColorStop(1, PLUM);
-      ctx.fillStyle = g;
-      ctx.fillRect(0, h - fade, cw, fade + 1);
-    } else {
-      ctx.drawImage(im, (cw - w) / 2, (ch - h) / 2, w, h);
-    }
+    ctx.drawImage(im, (cw - w) / 2, (ch - h) / 2, w, h);
     drawn = i;
   }
 
@@ -146,9 +127,7 @@
   function readScroll() {
     var p = progress();
     target = Math.min(1, p / FILM_END) * (FRAMES - 1);
-    var r = Math.min(1, Math.max(0, (p - FILM_END) / REVEAL_LEN));
-    if (upright.matches && Math.abs(r - reveal) > 0.001) drawn = -1;   // repaint the pull-back
-    reveal = r;
+    var reveal = Math.min(1, Math.max(0, (p - FILM_END) / REVEAL_LEN));
     stage.style.setProperty("--reveal", reveal.toFixed(3));
     if (cue) cue.style.opacity = String(Math.max(0, 1 - p * 12));
     var on = reveal > 0.6;
@@ -176,7 +155,22 @@
   });
 
   window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", function () { size(); drawn = -1; onScroll(); });
+  var lastW = window.innerWidth;
+  window.addEventListener("resize", function () {
+    // Phones fire "resize" whenever the browser bars slide in and out while
+    // scrolling. The film's box no longer changes then (it is sized to the
+    // tallest screen), so only redraw when something really changed.
+    var before = canvas.width + "x" + canvas.height;
+    size();
+    var turned = window.innerWidth !== lastW;
+    lastW = window.innerWidth;
+    if (turned) {
+      var d = pickDir();
+      if (d !== dir) { dir = d; imgs = new Array(FRAMES); drawn = -1; preload(); }
+    }
+    if (turned || before !== canvas.width + "x" + canvas.height) drawn = -1;
+    onScroll();
+  });
   size();
   preload();
   readScroll();
