@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://wndqubtncxtbninmojpx.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3C0C5A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Baggle stats">
+<title>Baggle analytics</title>
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--plum:#3C0C5A;--pink:#F9518D;--ink:#24183A;--muted:#6E6680;--cream:#FBF7F2;--line:#ECE4EF;--card:#fff;--soft:#F3EDF6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.45 Figtree,system-ui,-apple-system,sans-serif}
+header{background:var(--plum);color:#fff;padding:14px max(18px,env(safe-area-inset-left));display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header h1{font-size:20px;margin:0;font-weight:800;flex:1}
+header small{opacity:.75;font-size:13px}
+button,.btn{font:700 14px Figtree,sans-serif;border:0;border-radius:999px;padding:10px 16px;cursor:pointer;min-height:40px}
+.light{background:#fff;color:var(--plum)}.pinkb{background:var(--pink);color:#fff}.ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.5)}
+.outline{background:#fff;color:var(--plum);border:1.5px solid var(--plum)}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 60px;display:grid;gap:18px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.tile b{display:block;font-size:30px;line-height:1.1;color:var(--plum)}.tile span{color:var(--muted);font-size:13px}
+.tile.hi{background:var(--plum)}.tile.hi b,.tile.hi span{color:#fff}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:18px}
+section{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}
+section h2{margin:0 0 4px;font-size:18px}section p.sub{margin:0 0 14px;color:var(--muted);font-size:13px}
+.cols{display:flex;align-items:flex-end;gap:3px;height:150px;border-bottom:1px solid var(--line)}
+.cols div{flex:1;background:var(--pink);border-radius:4px 4px 0 0;min-height:2px;position:relative}
+.cols div:hover::after{content:attr(data-t);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:12px;padding:3px 6px;border-radius:6px;white-space:nowrap}
+.axis{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:4px}
+.bars{display:grid;gap:8px}.bar{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--plum)}.bar i.p{background:var(--pink)}.bar em{font-style:normal;font-weight:700}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);text-transform:none;font-weight:700;position:sticky;top:0;background:#fff}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+input[type=search],input[type=email],input[type=password]{font:16px Figtree,sans-serif;border:1.5px solid #D8CFE0;border-radius:12px;padding:11px 14px;min-height:46px;background:#fff;width:100%}
+.login{max-width:400px;margin:60px auto;background:#fff;border:1px solid var(--line);border-radius:24px;padding:26px;display:grid;gap:12px}
+.login h1{margin:0;font-size:26px;color:var(--plum)}
+.err{color:#B3261E;font-weight:600}
+.top{color:var(--muted);font-size:13px}
+.ideas li{margin:4px 0}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+@media(max-width:600px){.tile b{font-size:24px}header h1{font-size:18px}header small{order:3;flex-basis:100%}}
+</style>
+</head>
+<body>
+<div id="app"><p style="padding:24px">Loading…</p></div>
+<script src="/admin/admin.js"></script>
+</body>
+</html>
