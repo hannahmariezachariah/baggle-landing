@@ -7,9 +7,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>A bag on Baggle</title>
 <meta name="description" content="Someone shared a bag with you on Baggle. Save anything from any shop, and get told when it drops in price.">
-<meta property="og:title" content="Someone shared a bag with you on Baggle">
-<meta property="og:description" content="Tap to see what's in it. Save anything from any shop, and get told when it drops in price.">
-<meta property="og:image" content="https://baggle.net/brand/og-bag.png">
+<meta property="og:title" content="Take a look at this bag on Baggle">
+<meta property="og:description" content="Tap to see what's in it. Baggle saves anything from any shop and tells you when it drops in price.">
+<meta property="og:image" content="https://baggle.net/brand/og-bag-2.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -41,7 +41,19 @@ h1{font-size:clamp(30px,6vw,44px);line-height:1.08;margin:12px 0 4px;letter-spac
 .btn.line{border:2px solid var(--plum);color:var(--plum)}
 .btn.soft{color:var(--plum);padding:0 6px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
-.item{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;display:flex;flex-direction:column}
+.item{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.item-link{text-decoration:none;color:inherit;display:flex;flex-direction:column;flex:1}
+.gift{padding:0 10px}
+.gift:not(:empty){padding:0 10px 12px}
+.gift-btn{width:100%;min-height:40px;border-radius:999px;border:2px solid var(--plum);background:#fff;color:var(--plum);font-family:inherit;font-weight:700;font-size:14px;line-height:1.2;cursor:pointer;padding:6px 10px}
+.gift-btn.mine{background:#E3F3EA;border-color:#1B6B45;color:#1B6B45}
+.gift-btn:disabled{opacity:.6}
+.gift-badge{display:flex;align-items:center;justify-content:center;text-align:center;min-height:40px;padding:6px 10px;line-height:1.2;border-radius:999px;background:#F1ECF4;color:var(--muted);font-weight:700;font-size:14px}
+.gift-intro{margin:0 0 18px}
+.gift-intro p.gift-title{margin:0 0 8px;color:var(--plum);font-weight:800;font-size:17px}
+.gift-intro p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.gift-open{min-height:48px;padding:0 22px;border-radius:999px;border:2px solid var(--pink);background:#fff;color:var(--plum);font-family:inherit;font-weight:700;font-size:16px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
 .pic{aspect-ratio:4/5;background:#F1ECF4}
 .pic img{width:100%;height:100%;object-fit:cover;display:block}
 .txt{padding:10px 12px 12px;display:grid;gap:2px}
