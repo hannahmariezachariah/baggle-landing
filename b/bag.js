@@ -119,6 +119,7 @@
       owner.appendChild(el("span", null, "A bag by " + bag.owner));
       main.appendChild(owner);
       main.appendChild(el("h1", null, bag.name));
+      if (typeof bag.description === "string" && bag.description.trim()) main.appendChild(el("p", "desc", bag.description.trim()));
       var n = Number(bag.count) || 0;
       main.appendChild(el("p", "count", n + (n === 1 ? " item" : " items")));
       main.appendChild(cta("Save this bag and get told when anything in it drops in price."));
